@@ -1,10 +1,22 @@
-# Chat Buddy
+<h1 align="center">💬 Chat Buddy</h1>
+<p align="center">An AI-assisted chat and document assistant: document Q&A, image intelligence, a personal knowledge base with RAG, and a full multi-conversation UX.</p>
 
-**Live: https://shoaibul0926.github.io/chat-buddy/**
+<p align="center">
+  <a href="https://shoaibul0926.github.io/chat-buddy/"><img src="https://img.shields.io/badge/Live%20Demo-Chat%20Buddy-6E56CF?style=flat-square&logo=vercel&logoColor=white" alt="Chat Buddy live"></a>
+  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white">
+  <img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white">
+  <img src="https://img.shields.io/badge/Anthropic%20API-D97757?style=flat-square&logo=anthropic&logoColor=white">
+  <img src="https://img.shields.io/badge/OpenAI%20API-412991?style=flat-square&logo=openai&logoColor=white">
+  <img src="https://img.shields.io/badge/Tests-69%20passing-2ea44f?style=flat-square">
+</p>
+
+---
+
+### 🧠 What this is
 
 A chatbot with rule-based chat (or real streaming LLM chat via Anthropic/OpenAI, if configured), AI image generation/editing (OpenAI, if configured), an agent-style multi-step task planner, image/video upload & analysis, webcam capture, screenshot paste, voice input, real user accounts with server-side persistence, document upload/preview/Q&A (PDF/DOCX/TXT), image intelligence (OCR, object detection, captioning, Q&A), a personal knowledge base with RAG over a real local vector index, and a full multi-conversation UX (profiles, settings, light/dark theme, folders, search, rename/delete).
 
-## Hosting: static, no accounts, no server
+### 🌐 Hosting: static, no accounts, no server
 
 The live app runs entirely in the browser on GitHub Pages. There is no login and no backend: `public/local-api.js` intercepts the UI's `/api/*` calls and answers them from IndexedDB on the visitor's own device, so chats, folders, files and settings never leave the browser. PDF/DOCX text extraction, OCR and object detection also run client-side (loaded on demand from a CDN).
 
@@ -12,7 +24,7 @@ Not available in the hosted version, because they need paid API keys and a serve
 
 The Node/Express backend below (accounts, JWT, server-side storage, vector index) is kept in the repo for reference and can still be run locally, but the UI no longer uses it.
 
-## Running locally
+### 🚀 Running locally
 
 ```bash
 npm install
@@ -23,7 +35,7 @@ Then open **http://localhost:3001**. Register an account, chat, refresh the page
 
 Set a real `JWT_SECRET` environment variable in production (see `.env.example`); a fallback dev secret is used if it's not set.
 
-## Project structure
+### 🗂️ Project structure
 
 ```
 server.js       Express app: auth + data API, serves public/ as static files
@@ -33,7 +45,10 @@ public/
 data.json       Created automatically on first run (git-ignored)
 ```
 
-## API
+### 🔌 API
+
+<details>
+<summary><b>See all endpoints</b></summary>
 
 | Endpoint | Auth | Body | Notes |
 |---|---|---|---|
@@ -74,7 +89,9 @@ data.json       Created automatically on first run (git-ignored)
 | `POST /api/images/:fileId/style-transfer` | Bearer token | `{ stylePrompt }` | redraws the image in a described style, saved as a new file |
 | `POST /api/images/:fileId/enhance` | Bearer token | — | AI-enhanced re-render (not a lossless upscale), saved as a new file |
 
-## Phase 1: Document & File Intelligence
+</details>
+
+### 📄 Phase 1: Document & File Intelligence
 
 - **Upload**: PDF, DOCX, or TXT via the 📄 button. Files are stored per-user on disk (`uploads/<userId>/`) and their text is extracted server-side with `pdf-parse` and `mammoth`.
 - **Preview**: PDFs open in the browser's native PDF viewer in a new tab; DOCX/TXT show an extracted-text preview inline in the chat.
@@ -83,7 +100,7 @@ data.json       Created automatically on first run (git-ignored)
   - **Semantic (recommended)**: if `VOYAGE_API_KEY` is set (see `.env.example`), each uploaded file's text is chunked and embedded once at upload time via [Voyage AI](https://www.voyageai.com/) (Anthropic's recommended embeddings provider — Anthropic has no first-party embeddings API). Answering a question embeds just the question and does cosine-similarity search against those precomputed vectors, so it understands paraphrased questions, not just exact keyword matches.
   - **Keyword fallback**: used automatically when no `VOYAGE_API_KEY` is set, for files uploaded before it was set, or if a Voyage API call fails. Requires a real fraction of the question's meaningful words to literally appear in a passage — good for exact/close phrasing, but won't recognize a heavily paraphrased question that shares no real keywords with the document's wording.
 
-## Phase 2: Image Intelligence
+### 🕵️ Phase 2: Image Intelligence
 
 - **Upload**: any JPG/PNG/GIF/BMP via the existing 📎 image button. An instant client-side analysis (dimensions, dominant color, brightness) appears immediately, followed by a deeper server-side pass a few seconds later.
 - **OCR**: real text extraction via [Tesseract.js](https://github.com/naptha/tesseract.js), running fully server-side (no external API).
@@ -94,7 +111,7 @@ data.json       Created automatically on first run (git-ignored)
 
 Note: `@tensorflow/tfjs-node` (the fast, native-accelerated backend) was tried first but requires a C++ build toolchain unavailable here and not guaranteed on hosting platforms, so this uses the pure-JS `@tensorflow/tfjs` CPU backend instead — slower per-image (a few seconds) but installs and runs anywhere, matching this project's "no native compilation" approach from Phase 1.
 
-## Phase 3: User Experience
+### 🎨 Phase 3: User Experience
 
 - **User profiles**: display name, a chosen emoji avatar, and account creation date — editable from Settings.
 - **Settings**: displayName/avatar/theme editing and password change, all in one modal reachable from the sidebar footer.
@@ -105,7 +122,7 @@ Note: `@tensorflow/tfjs-node` (the fast, native-accelerated backend) was tried f
 - **Rename/delete chats**: inline rename (click the pencil, type, Enter/blur to save) and a two-click delete confirmation (no native `confirm()`/`prompt()` dialogs anywhere in the UI) for both conversations and folders.
 - The per-user file library (Phases 1–2) is unchanged by this — files stay attached to the account, not to a single conversation, so you can ask any conversation about any file you've uploaded.
 
-## Phase 4: AI Improvements
+### 🤖 Phase 4: AI Improvements
 
 - **Real LLM chat**: when at least one of `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` is set (see `.env.example`), chat is answered by a real model instead of the rule-based bot — a strict upgrade, so it replaces the old keyword-matching replies and extractive file Q&A entirely rather than sitting alongside them. With neither key set, the app behaves exactly as in Phases 1–3.
 - **Multiple providers**: Anthropic and OpenAI, chosen per-conversation (or as an account-wide default) from Settings → AI chat. Only providers with a key actually configured on the server are selectable.
@@ -115,13 +132,13 @@ Note: `@tensorflow/tfjs-node` (the fast, native-accelerated backend) was tried f
 - **Streaming responses**: replies stream in token-by-token rather than appearing all at once, over a plain chunked NDJSON response (not SSE/`EventSource` — those can't carry this app's `Authorization: Bearer` header or a POST body) read via `fetch()`'s streaming body on the frontend.
 - Implementation: `ai.js` is a from-scratch provider abstraction (raw `fetch`, no SDK — matching the zero-SDK approach the existing Voyage AI integration already established), parsing each provider's own SSE streaming format internally and re-emitting plain delta strings to `server.js`'s `/api/chat` route.
 
-## Phase 5: Knowledge Features
+### 📚 Phase 5: Knowledge Features
 
 - **Personal knowledge base**: a dedicated "📚 Knowledge" panel (separate from per-conversation chat) for adding titled notes/facts, with edit and two-click-confirm delete — backed by `/api/knowledge`.
 - **Semantic search & RAG**: when `VOYAGE_API_KEY` is set, each knowledge entry (and each uploaded file, reusing Phase 1's existing embedding pipeline) is embedded at save time. Every `/api/chat` request embeds the user's message and retrieves the top-matching chunks across *both* pools from a real local vector index, injecting them into the system prompt so the LLM's answer is grounded in the user's own notes and files instead of relying on conversation history alone. Without `VOYAGE_API_KEY`, AI chat still works, just without this retrieval step.
 - **Vector storage**: `vectorStore.js` wraps [vectra](https://github.com/Stevenic/vectra), a local file-backed vector index (`DATA_DIR/vector-index/`), filtered by user + source type + source id — real indexed search and per-user isolation, replacing an earlier brute-force in-memory scan that also required loading every user's data (passwords included) just to answer one question. `/api/ask-files` (Phase 1's extractive Q&A) and `/api/chat`'s RAG both query this same index; `data.json` file/knowledge records hold only text and metadata, never embedding vectors.
 
-## Phase A1: Creation Engine (image features)
+### 🖼️ Phase A1: Creation Engine (image features)
 
 The first batch of a larger "content creation, not just analysis" phase — full scope also includes audio/speech and video generation, plus mask-based inpainting/outpainting, both deferred to follow-up work. This batch covers the five image features that need nothing but a text prompt, via OpenAI's Images API (`ANTHROPIC_API_KEY`/`OPENAI_API_KEY` — reuses the same `OPENAI_API_KEY` set for Phase 4 chat).
 
@@ -131,7 +148,7 @@ The first batch of a larger "content creation, not just analysis" phase — full
 - Every result is saved as a normal entry in the same file library `POST /api/files` populates — preview, download, and (if `VOYAGE_API_KEY` is set) embedding/RAG all work on generated images automatically, no separate storage system.
 - Each action is a real, billed OpenAI request (`n` is hardcoded to `1` everywhere to avoid accidental multi-image cost from one click) — the Generate button and per-image action row are hidden entirely when `OPENAI_API_KEY` isn't configured, rather than showing controls that would just fail.
 
-## Deploying
+### 🚢 Deploying
 
 Previously deployed on Railway; that deployment has been retired in favour of the static GitHub Pages version described above. If you self-host the Node backend, the notes below still apply.
 
@@ -144,7 +161,7 @@ GitHub Pages won't work for this app (no backend) — the repo page's README is 
 - Set the `JWT_SECRET` environment variable to a long random string.
 - **Attach a persistent volume/disk and set `DATA_DIR` to its mount path.** Without this, accounts and uploaded files will be lost whenever the container restarts — this bit us once already on Railway before the volume was added.
 
-## Known limitations
+### ⚠️ Known limitations
 
 - Without `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` set, chat is still the original rule-based bot (not a real LLM) — a keyword/pattern matching engine plus a lightweight "agent" that splits multi-part requests into steps. Set one of those keys (Phase 4) to get real LLM-powered chat instead.
 - `data.json` is a flat file, not a real concurrent-safe database — fine for a small demo, not for scale.
@@ -152,3 +169,9 @@ GitHub Pages won't work for this app (no backend) — the repo page's README is 
 - Captions are templated sentences built from the other analyses, not generated by a vision-language model.
 - The server needs internet access on first startup to download the COCO-SSD model weights and Tesseract's OCR language data (both are one-time downloads, cached in memory/disk after that — no per-request external calls).
 - Per-image processing (OCR + object detection) takes a few seconds since it runs on plain CPU with no native acceleration.
+
+---
+
+```
+Vanilla JS · IndexedDB · pdf.js · Tesseract.js · TensorFlow.js · GitHub Pages / Actions  (optional backend: Node.js · Express · JWT · Anthropic/OpenAI APIs · Voyage AI · vectra)
+```
